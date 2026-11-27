@@ -17,6 +17,7 @@ from firewallAnalyzer import (
     verify_log_integrity,
 )
 
+ROOT = Path(__file__).resolve().parent
 
 # ==================================================
 # SSH LOG ANALYZER
@@ -25,9 +26,7 @@ from firewallAnalyzer import (
 def run_ssh_demo():
 
     # Locate the sample SSH log
-    ROOT = Path(__file__).resolve().parent
-    LOG_PATH = ROOT / "sample_log" / "sample_auth1.log"
-
+    LOG_PATH = ROOT / "sample_auth1.log"
     print("Looking for file:", LOG_PATH)
     print("File exists:", LOG_PATH.exists())
 
@@ -160,9 +159,9 @@ def run_ssh_demo():
 # FIREWALL LOG ANALYZER
 # ==================================================
 
-NORMAL_LOG = "sample_logs/pfirewall.log"
-ATTACK_LOG = "sample_logs/firewall_attack.log"
-REPORT_FILE = "firewall_report.json"
+NORMAL_LOG = str(ROOT / "pfirewall.log")
+ATTACK_LOG = str(ROOT / "firewall_attack.log")
+REPORT_FILE = str(ROOT / "firewall_report.json")
 
 
 def analyse_log(log_path):
@@ -210,8 +209,7 @@ def run_firewall_demo():
 
     print("\n=== Error handling (missing file) ===")
     print("Loading a file that does not exist on purpose...")
-    print("Result:", load_firewall_log("sample_logs/does_not_exist.log"))
-
+    print("Result:", load_firewall_log(str(ROOT / "sample_logs" / "does_not_exist.log")))
     print("\n=== IP reputation (needs ABUSEIPDB_API_KEY) ===")
     for ip in sorted({alert["src_ip"] for alert in all_alerts}):
         print(ip, "->", check_ip_reputation(ip))
@@ -220,6 +218,7 @@ def run_firewall_demo():
     if export_firewall_report(all_alerts, REPORT_FILE):
         print(f"Report saved to {REPORT_FILE}")
 
+    
 
 # ==================================================
 # MAIN DEMO
