@@ -1,10 +1,8 @@
-# AI-assisted: Review, understand, and document the assisted sections before submission.
 """
 SSH log analysis module for the CYBR 353 Log Analyzer.
 
 Authors: Rosalin
 Purpose: Parse Linux SSH authentication logs and detect suspicious activity.
-AI-assisted sections must be reviewed and explained by the project authors.
 """
 
 import csv
@@ -299,7 +297,7 @@ def detect_suspicious_users(records):
 
     return alerts
 
-
+#AI assisted
 def detect_password_spraying(records, threshold=5, window=900):
     """Detect one source IP failing against several usernames in a time window.
 
@@ -362,7 +360,7 @@ def detect_password_spraying(records, threshold=5, window=900):
 
     return alerts
 
-
+#AI assisted
 def detect_success_after_failures(records, threshold=3, window=600):
     """Detect a successful SSH login after failures for the same IP and username.
 
@@ -426,7 +424,7 @@ def detect_success_after_failures(records, threshold=3, window=600):
 
     return alerts
 
-
+# AI assisted
 def detect_account_changes(records):
     """Flag new accounts and additions to privileged groups.
 
