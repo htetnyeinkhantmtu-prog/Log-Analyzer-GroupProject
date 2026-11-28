@@ -118,8 +118,15 @@ def run_ssh_demo():
 
     # Validate an IP address
     print("\n========== IP VALIDATION ==========")
-    print(ssh_analyzer.validate_ip("203.0.113.77"))
+    sample_ips = [
+        "203.0.113.77",
+        "192.0.2.15",
+        "198.51.100.20"
+    ]
 
+    for ip in sample_ips:
+        print(ssh_analyzer.validate_ip(ip))
+    
     # Export all alerts
     all_alerts = (
         brute_alerts
