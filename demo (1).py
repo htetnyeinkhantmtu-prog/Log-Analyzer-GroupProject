@@ -6,6 +6,7 @@ Demo script the combined SSH and Firewall demo.
 
 from pathlib import Path
 import ssh_analyzer
+from datetime import datetime
 
 from firewallAnalyzer import (
     check_ip_reputation,
@@ -22,6 +23,16 @@ ROOT = Path(__file__).resolve().parent
 # ==================================================
 # SSH LOG ANALYZER
 # ==================================================
+
+def print_alert(alert):
+    formatted_alert = {
+        key: value.strftime("%Y-%m-%d %H:%M:%S")
+        if isinstance(value, datetime)
+        else value
+        for key, value in alert.items()
+    }
+
+    print(formatted_alert)
 
 def run_ssh_demo():
 
@@ -66,7 +77,7 @@ def run_ssh_demo():
 
     print("\n========== BRUTE-FORCE DETECTION ==========")
     for alert in brute_alerts:
-        print(alert)
+        print_alert(alert)
 
     if not brute_alerts:
         print("No brute-force activity detected.")
@@ -75,7 +86,7 @@ def run_ssh_demo():
     user_alerts = ssh_analyzer.detect_suspicious_users(records)
 
     print("\n========== SUSPICIOUS USER DETECTION ==========")
-    print("Total suspicious username events:", len(user_alerts))
+    print("Total suspicious username alerts:", len(user_alerts))
 
     for alert in user_alerts[:10]:
         print(alert)
@@ -101,7 +112,7 @@ def run_ssh_demo():
 
     print("\n========== SUCCESS AFTER FAILURES ==========")
     for alert in success_alerts:
-        print(alert)
+        print_alert(alert)
 
     if not success_alerts:
         print("No matching successful logins detected.")
@@ -146,8 +157,6 @@ def run_ssh_demo():
     else:
         print("Report generation failed. Check the output folder permissions.")
 
-    print("\n========== ANALYSIS COMPLETE ==========")
-
     # Check which lines were skipped
     with open(LOG_PATH, "r", encoding="utf-8") as file:
         lines = file.readlines()
@@ -160,6 +169,8 @@ def run_ssh_demo():
     for line_number, line in enumerate(lines, start=1):
         if ssh_analyzer.parse_ssh_line(line) is None:
             print(f"Skipped line {line_number}: {line.strip()}")
+
+    print("\n========== ANALYSIS COMPLETE ==========")
 
 
 # ==================================================
