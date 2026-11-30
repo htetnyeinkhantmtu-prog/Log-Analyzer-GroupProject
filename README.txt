@@ -1,6 +1,4 @@
 CYBR353 Group Project - Log Analyser / Simple IDS
-Firewall log module (firewallAnalyzer.py)
-=================================================
 
 This project consists of two modules:
 - SSH log module (ssh_analyzer.py): analyzes SSH authentication events and detect suspicios login activities and account changes.
@@ -34,8 +32,8 @@ firewallAnalyzer.py             Firewall module: file hashing, integrity check,
 demo.py                         Runs every function on the sample logs
 test_firewall.py                Short checks for edge cases (prints PASS/FAIL)
 requirements.txt                Third-party dependency (requests)
-sample_logs/pfirewall.log       Windows Firewall log (normal traffic)
-sample_logs/firewall_attack.log Synthetic log with simulated attacks
+pfirewall.log                   Windows Firewall log (normal traffic)
+firewall_attack.log             Synthetic log with simulated attacks
 
 
 HOW TO RUN
