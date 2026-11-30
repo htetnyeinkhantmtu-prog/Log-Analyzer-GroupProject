@@ -61,10 +61,10 @@ check("30 packets to only 3 ports -> no port-scan alert",
 check("detectors return None for a non-list",
       detect_blocked_spikes("oops") is None and detect_port_scan(None) is None)
 check("wrong hash is rejected",
-      verify_log_integrity("sample_logs/firewall_attack.log", "0" * 64)
+      verify_log_integrity("firewall_attack.log", "0" * 64)
       is False)
 check("missing log file -> None",
-      load_firewall_log("sample_logs/missing.log") is None)
+      load_firewall_log("missing.log") is None)
 check("export to an invalid path -> False",
       export_firewall_report([], "no_such_folder/report.json") is False)
 os.environ.pop("ABUSEIPDB_API_KEY", None)
