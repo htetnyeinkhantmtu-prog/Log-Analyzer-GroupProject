@@ -201,16 +201,8 @@ def count_failed_logins(records):
 
 
 def detect_ssh_brute_force(records, threshold=5, window=300):
-    """Detect many failed SSH logins from one IP within a time window.
+    """Detect the peak number of failed SSH logins from one IP within a time window."""
 
-    Args:
-        records (list): Parsed SSH records.
-        threshold (int): Minimum number of failures.
-        window (int): Window length in seconds.
-
-    Returns:
-        list: Brute-force alerts, one per source IP.
-    """
     if (
         not isinstance(threshold, int)
         or threshold < 1
@@ -239,6 +231,9 @@ def detect_ssh_brute_force(records, threshold=5, window=300):
     for ip, times in failures.items():
         times.sort()
         left = 0
+        best_count = 0
+        best_left = 0
+        best_right = 0
 
         for right, current in enumerate(times):
             while current - times[left] > timedelta(seconds=window):
@@ -246,69 +241,77 @@ def detect_ssh_brute_force(records, threshold=5, window=300):
 
             count = right - left + 1
 
-            if count >= threshold:
-                alerts.append({
-                    "type": "ssh_brute_force",
-                    "source_ip": ip,
-                    "failed_attempts": count,
-                    "window_seconds": window,
-                    "first_failure": times[left],
-                    "last_failure": current,
-                    "severity": "High"
-                })
-                break
+            if count > best_count:
+                best_count = count
+                best_left = left
+                best_right = right
+
+        if best_count >= threshold:
+            alerts.append({
+                "type": "ssh_brute_force",
+                "source_ip": ip,
+                "failed_attempts": best_count,
+                "window_seconds": window,
+                "first_failure": times[best_left],
+                "last_failure": times[best_right],
+                "severity": "High"
+            })
 
     return alerts
 
 
 def detect_suspicious_users(records):
-    """Flag root login attempts and authentication attempts using invalid users.
+    """Group root login and invalid username alerts by IP and username."""
 
-    Args:
-        records (list): Parsed SSH records.
-
-    Returns:
-        list: Suspicious username alerts.
-    """
-    alerts = []
+    grouped = {}
 
     for record in records:
         if record.get("event_type") != "authentication":
             continue
 
         username = (record.get("username") or "").lower()
+        ip = record.get("source_ip")
+        status = record.get("status")
+
+        findings = []
 
         if username == "root":
-            alerts.append({
-                "type": "root_login_attempt",
-                "source_ip": record.get("source_ip"),
-                "username": username,
-                "status": record.get("status"),
-                "severity": "Medium"
-            })
+            findings.append(("root_login_attempt", "Medium"))
 
         if record.get("invalid_user"):
-            alerts.append({
-                "type": "invalid_username_attempt",
-                "source_ip": record.get("source_ip"),
-                "username": record.get("username"),
-                "severity": "Medium"
-            })
+            findings.append(("invalid_username_attempt", "Medium"))
+
+        for alert_type, severity in findings:
+            key = (alert_type, ip, username)
+
+            if key not in grouped:
+                grouped[key] = {
+                    "type": alert_type,
+                    "source_ip": ip,
+                    "username": username,
+                    "attempt_count": 0,
+                    "statuses": set(),
+                    "severity": severity
+                }
+
+            grouped[key]["attempt_count"] += 1
+
+            if status:
+                grouped[key]["statuses"].add(status)
+
+    alerts = []
+
+    for alert in grouped.values():
+        alert["statuses"] = sorted(alert["statuses"])
+        alerts.append(alert)
 
     return alerts
+    
 
 #AI assisted
 def detect_password_spraying(records, threshold=5, window=900):
-    """Detect one source IP failing against several usernames in a time window.
+    """Detect the peak number of distinct usernames targeted by one IP."""
 
-    Args:
-        records (list): Parsed SSH records.
-        threshold (int): Minimum distinct usernames to flag.
-        window (int): Window length in seconds.
-
-    Returns:
-        list: Password-spraying alerts, one per source IP.
-    """
     if (
         not isinstance(threshold, int)
         or threshold < 2
@@ -338,6 +341,10 @@ def detect_password_spraying(records, threshold=5, window=900):
     for ip, events in grouped.items():
         events.sort(key=lambda item: item[0])
         left = 0
+        best_count = 0
+        best_users = set()
+        best_left = 0
+        best_right = 0
 
         for right, (stamp, _) in enumerate(events):
             while stamp - events[left][0] > timedelta(seconds=window):
@@ -347,18 +354,26 @@ def detect_password_spraying(records, threshold=5, window=900):
                 user for _, user in events[left:right + 1]
             }
 
-            if len(users) >= threshold:
-                alerts.append({
-                    "type": "password_spraying",
-                    "source_ip": ip,
-                    "distinct_usernames": sorted(users),
-                    "username_count": len(users),
-                    "window_seconds": window,
-                    "severity": "High"
-                })
-                break
+            if len(users) > best_count:
+                best_count = len(users)
+                best_users = users
+                best_left = left
+                best_right = right
+
+        if best_count >= threshold:
+            alerts.append({
+                "type": "password_spraying",
+                "source_ip": ip,
+                "distinct_usernames": sorted(best_users),
+                "username_count": best_count,
+                "window_seconds": window,
+                "first_failure": events[best_left][0],
+                "last_failure": events[best_right][0],
+                "severity": "High"
+            })
 
     return alerts
+    
 
 #AI assisted
 def detect_success_after_failures(records, threshold=3, window=600):
