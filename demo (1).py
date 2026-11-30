@@ -170,7 +170,7 @@ def run_ssh_demo():
         if ssh_analyzer.parse_ssh_line(line) is None:
             print(f"Skipped line {line_number}: {line.strip()}")
 
-    print("\n========== ANALYSIS COMPLETE ==========")
+    print("\n========== SSH ANALYSIS COMPLETE ==========")
 
 
 # ==================================================
