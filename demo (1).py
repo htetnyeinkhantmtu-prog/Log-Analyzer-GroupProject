@@ -89,7 +89,7 @@ def run_ssh_demo():
     print("Total suspicious username alerts:", len(user_alerts))
 
     for alert in user_alerts[:10]:
-        print(alert)
+        print_alert(alert)
 
     if len(user_alerts) > 10:
         print(f"... and {len(user_alerts) - 10} more alerts.")
@@ -102,7 +102,7 @@ def run_ssh_demo():
 
     print("\n========== PASSWORD SPRAYING DETECTION ==========")
     for alert in spray_alerts:
-        print(alert)
+        print_alert(alert)
 
     if not spray_alerts:
         print("No password spraying detected.")
@@ -122,7 +122,7 @@ def run_ssh_demo():
 
     print("\n========== ACCOUNT CHANGE DETECTION ==========")
     for alert in account_alerts:
-        print(alert)
+        print_alert(alert)
 
     if not account_alerts:
         print("No account changes detected.")
